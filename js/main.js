@@ -130,3 +130,94 @@ btnLeerMas.addEventListener("click", function () {
     btnLeerMas.textContent = historiaExtra.hidden ? "Leer más ▾" : "Leer menos ▴";
     btnLeerMas.setAttribute("aria-expanded", !historiaExtra.hidden);
 });
+
+// ---------- 7. Formulario de contacto ----------
+const formulario = document.getElementById("formContacto");
+const btnEnviar = document.getElementById("btnEnviar");
+const mensajeOk = document.getElementById("mensajeOk");
+const selectMotivo = document.getElementById("motivo");
+const textoMensaje = document.getElementById("mensaje");
+const contadorMensaje = document.getElementById("contadorMensaje");
+
+// Campos que se validan y dónde se muestra su error
+const camposValidar = [
+    { campo: document.getElementById("nombre"), error: document.getElementById("errorNombre") },
+    { campo: document.getElementById("email"), error: document.getElementById("errorEmail") },
+    { campo: document.getElementById("telefono"), error: document.getElementById("errorTelefono") },
+    { campo: selectMotivo, error: document.getElementById("errorMotivo") }
+];
+
+// Devuelve el texto de error de un campo (o "" si está bien)
+function textoError(campo) {
+    if (campo.validity.valueMissing) {
+        return "Este campo es obligatorio.";
+    }
+    if (campo.validity.tooShort) {
+        return "Escribe al menos " + campo.minLength + " caracteres.";
+    }
+    if (campo.type === "email" && (campo.validity.typeMismatch || campo.validity.patternMismatch)) {
+        return "Introduce un correo válido (ej: nombre@correo.com).";
+    }
+    if (campo.validity.patternMismatch) {
+        return "El teléfono debe tener 9 números.";
+    }
+    return "";
+}
+
+function validarCampo(item) {
+    item.campo.classList.add("tocado");
+    item.error.textContent = textoError(item.campo);
+}
+
+// El botón Enviar solo se activa si todo el formulario es válido
+function comprobarFormulario() {
+    btnEnviar.disabled = !formulario.checkValidity();
+}
+
+camposValidar.forEach(function (item) {
+    item.campo.addEventListener("input", function () {
+        validarCampo(item);
+        comprobarFormulario();
+    });
+    item.campo.addEventListener("blur", function () {
+        validarCampo(item);
+    });
+});
+
+// Contador de caracteres del mensaje
+textoMensaje.addEventListener("input", function () {
+    contadorMensaje.textContent = textoMensaje.value.length + " / 300 caracteres";
+});
+
+formulario.addEventListener("submit", function (evento) {
+    evento.preventDefault(); // no hay servidor, solo mostramos el mensaje
+
+    if (!formulario.checkValidity()) {
+        camposValidar.forEach(validarCampo);
+        return;
+    }
+
+    const nombre = document.getElementById("nombre").value.trim();
+    mensajeOk.textContent = "¡Gracias, " + nombre + "! La junta ha recibido tu mensaje.";
+
+    formulario.reset();
+    camposValidar.forEach(function (item) {
+        item.campo.classList.remove("tocado");
+        item.error.textContent = "";
+    });
+    contadorMensaje.textContent = "0 / 300 caracteres";
+    comprobarFormulario();
+});
+
+// Botones de acceso rápido: rellenan el motivo del formulario
+const accesos = document.querySelectorAll(".btn-acceso");
+
+accesos.forEach(function (acceso) {
+    acceso.addEventListener("click", function () {
+        selectMotivo.value = acceso.dataset.motivo;
+        validarCampo(camposValidar[3]);
+        comprobarFormulario();
+        mensajeOk.textContent = "";
+        document.getElementById("nombre").focus({ preventScroll: true });
+    });
+});
