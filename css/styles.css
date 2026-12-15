@@ -743,3 +743,154 @@ button:focus-visible {
 .pie-copy {
     color: #BDBDBD;
 }
+
+/* ------------------------------------------
+   8. MODO OSCURO (clase en el body)
+   ------------------------------------------ */
+body.oscuro {
+    --color-texto: #EEEEEE;
+    --color-texto-sec: #BDBDBD;
+    --color-divisor: #616161;
+    --color-fondo: #121212;
+    --color-superficie: #1E1E1E;
+    --color-acento-claro: #33302A;
+    --color-primario-oscuro: #EF5350;
+    --color-primario-claro: #4E2A2A;
+    --color-ok: #66BB6A;
+    --color-error: #EF5350;
+}
+
+body.oscuro .cabecera,
+body.oscuro .tabla th {
+    background-color: #B71C1C;
+}
+
+body.oscuro .etiqueta {
+    color: #FFCDD2;
+}
+
+/* ------------------------------------------
+   9. MEDIA QUERIES
+   ------------------------------------------ */
+
+/* Tablet: a partir de 600px */
+@media (min-width: 37.5em) {
+    .cabecera {
+        grid-template-areas:
+            "marca controles"
+            "menu menu";
+    }
+
+    .marca-titulo {
+        font-size: 1.125rem;
+    }
+
+    .filtros {
+        flex-direction: row;
+    }
+
+    .filtros .campo:first-child {
+        flex: 2;
+    }
+
+    .filtros .campo:last-child {
+        flex: 1;
+    }
+
+    .rejilla-noticias {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pie {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pie-copy {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Escritorio: a partir de 1024px */
+@media (min-width: 64em) {
+    :root {
+        --tam-h1: 2.5rem;
+    }
+
+    .cabecera {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "marca menu controles";
+        align-items: center;
+        padding: var(--espacio-xs) var(--espacio-l);
+    }
+
+    .marca-logo {
+        width: 4rem;
+        height: 4rem;
+    }
+
+    .marca-titulo {
+        font-size: 1.25rem;
+    }
+
+    /* En escritorio el menú siempre se ve y es horizontal */
+    .btn-menu {
+        display: none;
+    }
+
+    .btn-plegar {
+        display: inline-block;
+    }
+
+    .menu,
+    .menu.abierto {
+        display: block;
+    }
+
+    .menu-lista {
+        flex-direction: row;
+        justify-content: center;
+        padding-bottom: 0;
+    }
+
+    .principal {
+        padding: var(--espacio-m) var(--espacio-l);
+    }
+
+    .seccion {
+        scroll-margin-top: 6rem;
+    }
+
+    .bienvenida {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rejilla-noticias {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .calendario-contenido {
+        grid-template-columns: 2fr 1fr;
+        align-items: start;
+    }
+
+    .historia-contenido {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+
+    .formularios-contenido {
+        grid-template-columns: 1fr 1.4fr;
+        align-items: start;
+    }
+
+    .pie {
+        grid-template-columns: repeat(3, 1fr);
+        padding: var(--espacio-m) var(--espacio-l);
+    }
+
+    .pie-copy {
+        grid-column: auto;
+        align-self: end;
+        text-align: right;
+    }
+}
