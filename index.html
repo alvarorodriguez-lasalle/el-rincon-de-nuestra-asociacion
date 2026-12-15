@@ -3,37 +3,290 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal interno para los socios de la Falla Parque Alcosa: noticias, calendario de eventos, historia y formularios.">
     <title>El rincón de nuestra asociación | Falla Parque Alcosa</title>
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+
+    <!-- Tipografías de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Scripts con defer para que no bloqueen la carga -->
     <script src="js/main.js" defer></script>
+    <script src="js/noticias.js" defer></script>
+    <script src="js/tiempo.js" defer></script>
 </head>
 <body>
-    <header>
-        <img src="assets/logo.svg" alt="Logo de la Falla Parque Alcosa" width="64" height="64">
-        <h1>El rincón de nuestra asociación</h1>
+
+    <!-- ========== CABECERA ========== -->
+    <header class="cabecera" id="cabecera">
+        <a href="#inicio" class="marca">
+            <img src="assets/logo.svg" alt="Logo de la Falla Parque Alcosa" class="marca-logo" width="64" height="64">
+            <span class="marca-texto">
+                <span class="marca-titulo">El rincón de nuestra asociación</span>
+                <span class="marca-subtitulo">Falla Parque Alcosa · Alfafar</span>
+            </span>
+        </a>
+
+        <div class="controles">
+            <button type="button" class="btn-icono" id="btnTema" aria-label="Cambiar a modo oscuro" title="Modo oscuro / claro">☾</button>
+            <button type="button" class="btn-icono" id="btnMenosLetra" aria-label="Reducir el tamaño de letra" title="Letra más pequeña">A−</button>
+            <button type="button" class="btn-icono" id="btnMasLetra" aria-label="Aumentar el tamaño de letra" title="Letra más grande">A+</button>
+            <button type="button" class="btn-icono btn-plegar" id="btnPlegar" aria-label="Plegar la cabecera" aria-expanded="true" title="Plegar / desplegar la cabecera">⇤</button>
+            <button type="button" class="btn-icono btn-menu" id="btnMenu" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu">☰</button>
+        </div>
+
+        <!-- ========== NAVEGACIÓN ========== -->
+        <nav class="menu" id="menu" aria-label="Menú principal">
+            <ul class="menu-lista">
+                <li><a href="#inicio" class="menu-enlace activo">Inicio</a></li>
+                <li><a href="#noticias" class="menu-enlace">Noticias</a></li>
+                <li><a href="#calendario" class="menu-enlace">Calendario</a></li>
+                <li><a href="#historia" class="menu-enlace">Historia</a></li>
+                <li><a href="#formularios" class="menu-enlace">Formularios</a></li>
+            </ul>
+        </nav>
     </header>
 
-    <nav>
-        <ul>
-            <li><a href="#inicio">Inicio</a></li>
-            <li><a href="#noticias">Noticias</a></li>
-            <li><a href="#calendario">Calendario</a></li>
-            <li><a href="#historia">Historia</a></li>
-            <li><a href="#formularios">Formularios</a></li>
-        </ul>
-    </nav>
+    <!-- ========== CONTENIDO PRINCIPAL ========== -->
+    <main class="principal">
 
-    <main>
-        <section id="inicio"></section>
-        <section id="noticias"></section>
-        <section id="calendario"></section>
-        <section id="historia"></section>
-        <section id="formularios"></section>
+        <!-- Bienvenida -->
+        <section id="inicio" class="seccion bienvenida">
+            <div class="bienvenida-texto">
+                <h1>Bienvenido/a, fallero/a</h1>
+                <p>Este es el rincón de todos los socios y socias de la <strong>Falla Parque Alcosa</strong>. Aquí encontrarás las últimas noticias de la comisión, los próximos actos, nuestra historia y los formularios para apuntarte a todo.</p>
+                <a href="#calendario" class="btn">Ver próximos eventos</a>
+            </div>
+            <img src="assets/img/casal.svg" alt="Ilustración del casal de la falla con banderines de colores" class="bienvenida-img" width="480" height="320">
+        </section>
+
+        <!-- Noticias -->
+        <section id="noticias" class="seccion">
+            <h2>Noticias</h2>
+            <p>Busca entre las últimas noticias de la falla o fíltralas por categoría.</p>
+
+            <div class="filtros">
+                <div class="campo">
+                    <label for="buscador">Buscar noticia</label>
+                    <input type="search" id="buscador" placeholder="Ej: lotería, cena, presentación...">
+                </div>
+                <div class="campo">
+                    <label for="filtroCategoria">Categoría</label>
+                    <select id="filtroCategoria">
+                        <option value="todas">Todas</option>
+                        <option value="casal">Casal</option>
+                        <option value="eventos">Eventos</option>
+                        <option value="loteria">Lotería</option>
+                        <option value="infantil">Infantil</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="contador" id="contadorNoticias" aria-live="polite"></p>
+
+            <!-- Las tarjetas se crean desde js/noticias.js -->
+            <div class="rejilla-noticias" id="listaNoticias"></div>
+        </section>
+
+        <!-- Calendario -->
+        <section id="calendario" class="seccion">
+            <h2>Calendario de eventos</h2>
+            <p>Estos son los próximos actos de la comisión. Junto a la tabla tienes la previsión del tiempo para los próximos días en Alfafar.</p>
+
+            <div class="calendario-contenido">
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <caption>Próximos actos de la Falla Parque Alcosa</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Evento</th>
+                                <th scope="col">Lugar</th>
+                                <th scope="col">Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>19/12/2026</td>
+                                <td>Cena de Navidad</td>
+                                <td>Casal</td>
+                                <td>21:30</td>
+                            </tr>
+                            <tr>
+                                <td>05/01/2027</td>
+                                <td>Visita de los Reyes Magos</td>
+                                <td>Casal</td>
+                                <td>18:00</td>
+                            </tr>
+                            <tr>
+                                <td>30/01/2027</td>
+                                <td>Presentación de las Falleras Mayores</td>
+                                <td>Auditorio de Alfafar</td>
+                                <td>19:00</td>
+                            </tr>
+                            <tr>
+                                <td>20/02/2027</td>
+                                <td>Cabalgata del Ninot</td>
+                                <td>Calles del barrio</td>
+                                <td>18:00</td>
+                            </tr>
+                            <tr>
+                                <td>15/03/2027</td>
+                                <td>Plantà del monumento</td>
+                                <td>Plaza del barrio</td>
+                                <td>08:00</td>
+                            </tr>
+                            <tr>
+                                <td>19/03/2027</td>
+                                <td>Cremà</td>
+                                <td>Plaza del barrio</td>
+                                <td>22:00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Widget del tiempo (API Open-Meteo) -->
+                <aside class="tiempo" aria-labelledby="tituloTiempo">
+                    <h3 id="tituloTiempo">☀ El tiempo en Alfafar</h3>
+                    <p class="tiempo-estado" id="estadoTiempo" aria-live="polite">Cargando el tiempo...</p>
+                    <div class="tiempo-dias" id="diasTiempo"></div>
+                    <button type="button" class="btn btn-secundario" id="btnRecargarTiempo">Actualizar</button>
+                    <p class="tiempo-fuente">Datos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Historia -->
+        <section id="historia" class="seccion">
+            <h2>Nuestra historia</h2>
+
+            <div class="historia-contenido">
+                <div class="historia-texto">
+                    <p>La Falla Parque Alcosa nació de la ilusión de un grupo de vecinos del barrio que querían vivir las Fallas en su propia calle. Empezaron con un monumento pequeño, muchas ganas y un casal improvisado en un bajo.</p>
+
+                    <div class="texto-plegable" id="historiaExtra" hidden>
+                        <p>Con los años la comisión fue creciendo: llegaron la falla infantil, la banda de música, las paellas del día de Sant Josep y la cabalgata que hoy recorre todo el barrio. Lo que no ha cambiado es lo más importante: el ambiente familiar y las ganas de mantener viva nuestra tradición.</p>
+                        <p>Hoy somos una gran familia en la que conviven varias generaciones de falleros y falleras, desde los más pequeños hasta los socios que llevan toda la vida en la comisión.</p>
+                    </div>
+
+                    <button type="button" class="btn btn-secundario" id="btnLeerMas" aria-expanded="false" aria-controls="historiaExtra">Leer más ▾</button>
+                </div>
+
+                <img src="assets/img/monumento.svg" alt="Ilustración de un monumento fallero con figuras de colores" class="historia-img" width="480" height="360">
+            </div>
+
+            <h3>Nuestros últimos monumentos</h3>
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <caption>Monumentos plantados en los últimos ejercicios (datos de ejemplo)</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Año</th>
+                            <th scope="col">Lema</th>
+                            <th scope="col">Categoría</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2026</td>
+                            <td>Somos barrio</td>
+                            <td>Mayor</td>
+                        </tr>
+                        <tr>
+                            <td>2025</td>
+                            <td>El món al revés</td>
+                            <td>Mayor</td>
+                        </tr>
+                        <tr>
+                            <td>2024</td>
+                            <td>Jugant a ser majors</td>
+                            <td>Infantil</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Formularios -->
+        <section id="formularios" class="seccion">
+            <h2>Formularios</h2>
+            <p>Elige qué quieres hacer y te llevamos al formulario con el motivo ya seleccionado.</p>
+
+            <div class="formularios-contenido">
+                <div class="accesos">
+                    <a href="#formContacto" class="btn btn-acceso" data-motivo="cena">🍽 Apuntarse a la cena</a>
+                    <a href="#formContacto" class="btn btn-acceso" data-motivo="loteria">🎟 Pedir lotería</a>
+                    <a href="#formContacto" class="btn btn-acceso" data-motivo="cuotas">💶 Consultar cuotas</a>
+                </div>
+
+                <form class="formulario" id="formContacto" novalidate>
+                    <h3>Contacta con la junta</h3>
+                    <p class="nota">Los campos con * son obligatorios.</p>
+
+                    <div class="campo">
+                        <label for="nombre">Nombre y apellidos *</label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required minlength="3" autocomplete="name">
+                        <span class="error" id="errorNombre"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="email">Correo electrónico *</label>
+                        <input type="email" id="email" name="email" placeholder="nombre@correo.com" required pattern="[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}" autocomplete="email">
+                        <span class="error" id="errorEmail"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="600123456" pattern="[0-9]{9}" autocomplete="tel">
+                        <span class="error" id="errorTelefono"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="motivo">Motivo *</label>
+                        <select id="motivo" name="motivo" required>
+                            <option value="">Selecciona un motivo</option>
+                            <option value="cena">Apuntarme a la cena</option>
+                            <option value="loteria">Pedir lotería</option>
+                            <option value="cuotas">Consultar cuotas</option>
+                            <option value="otro">Otro motivo</option>
+                        </select>
+                        <span class="error" id="errorMotivo"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="mensaje">Mensaje</label>
+                        <textarea id="mensaje" name="mensaje" rows="4" maxlength="300" placeholder="Escribe aquí tu mensaje"></textarea>
+                        <span class="nota" id="contadorMensaje">0 / 300 caracteres</span>
+                    </div>
+
+                    <button type="submit" class="btn" id="btnEnviar" disabled>Enviar</button>
+                    <p class="mensaje-ok" id="mensajeOk" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+
     </main>
 
-    <footer>
-        <p>&copy; 2026 Falla Parque Alcosa</p>
+    <!-- ========== PIE DE PÁGINA ========== -->
+    <footer class="pie">
+        <div class="pie-bloque">
+            <h2 class="pie-titulo">Falla Parque Alcosa</h2>
+            <p>Casal: barrio de Parque Alcosa, Alfafar (Valencia)</p>
+        </div>
+        <div class="pie-bloque">
+            <h2 class="pie-titulo">Síguenos</h2>
+            <ul class="pie-redes">
+                <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+                <li><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a></li>
+            </ul>
+        </div>
+        <p class="pie-copy">&copy; 2026 Falla Parque Alcosa · Portal para socios</p>
     </footer>
+
 </body>
 </html>
