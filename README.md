@@ -83,13 +83,13 @@ La web usa la API **Open-Meteo** para mostrar la previsión del tiempo en Alfafa
 
 - **Nombre:** Open-Meteo – Weather Forecast API
 - **Endpoint:** `https://api.open-meteo.com/v1/forecast`
-- **Petición que se usará:**
+- **Petición que se usa:**
 
 ```
 https://api.open-meteo.com/v1/forecast?latitude=39.42&longitude=-0.38&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=3
 ```
 
-Es gratuita, no necesita registro ni clave (API key) y devuelve los datos en JSON. La llamada se hará con `fetch()` y `async/await` dentro de un `try...catch`, mostrando un mensaje de "Cargando..." mientras responde y un aviso si hay algún error.
+Es gratuita, no necesita registro ni clave (API key) y devuelve los datos en JSON. La llamada se hace en `js/tiempo.js` con `fetch()` y `async/await` dentro de un `try...catch`, mostrando un mensaje de "Cargando..." mientras responde y un aviso si hay algún error.
 
 ---
 
@@ -111,31 +111,104 @@ Antes de programar se han hecho los bocetos de la web para móvil (Mobile-First)
 
 ```
 /
-├── index.html          -- Documento HTML principal
-├── README.md           -- Documentación del proyecto
+├── index.html              -- Documento HTML principal
+├── README.md               -- Documentación del proyecto
 ├── css/
-│   └── styles.css      -- Hoja de estilos externa
+│   └── styles.css          -- Hoja de estilos externa (Mobile-First)
 ├── js/
-│   └── main.js         -- Script de JavaScript
+│   ├── main.js             -- Menú, sección activa, modo oscuro, tamaño de letra, leer más y formulario
+│   ├── noticias.js         -- Listado, buscador y filtro de noticias
+│   └── tiempo.js           -- Consumo de la API de Open-Meteo (fetch + async/await + try/catch)
 └── assets/
     ├── logo.svg            -- Logo de la falla
     ├── boceto-mobile.jpg   -- Boceto versión móvil
-    └── boceto-desktop.jpg  -- Boceto versión escritorio
+    ├── boceto-desktop.jpg  -- Boceto versión escritorio
+    ├── img/                -- Ilustraciones SVG de la web
+    └── capturas/           -- Capturas de pantalla del README
 ```
 
 ---
 
 ## Funcionamiento de la web
 
-> Este apartado se irá completando con capturas de pantalla a medida que se desarrollen las secciones de la web.
+La web es una única página (`index.html`) dividida en secciones a las que se llega desde el menú. Está hecha con **Mobile-First**: primero se diseñó para móvil y con `@media (min-width: ...)` se adapta a tablet y escritorio. La estructura general usa **CSS Grid** y los componentes internos (menú, botones, tarjetas, formulario) usan **Flexbox**.
+
+### 1. Cabecera y navegación
+
+La cabecera tiene el logo, el nombre del sitio y los botones de accesibilidad. En escritorio el menú es horizontal y la sección en la que estás se marca en ámbar (estilo activo). La cabecera se queda fija arriba al hacer scroll y con el botón **⇤** se puede plegar para que ocupe menos.
+
+![Vista de escritorio](assets/capturas/escritorio-inicio.jpg)
+
+En móvil el menú está colapsado y se despliega con el botón **☰** (que cambia a **✕** para cerrarlo). Al pulsar un enlace el menú se cierra solo.
+
+Versión móvil con el menú cerrado (izquierda) y desplegado (derecha):
+
+![Menú en móvil](assets/capturas/movil-menu.jpg)
+
+### 2. Noticias: buscador y filtro en tiempo real
+
+Las noticias están guardadas en un array de objetos en `js/noticias.js` y las tarjetas se crean con `document.createElement`. Al escribir en el buscador o cambiar la categoría la lista se vuelve a dibujar sin recargar la página, y se actualiza el contador "Mostrando X de Y noticias". El buscador no distingue mayúsculas ni tildes.
+
+![Buscador de noticias](assets/capturas/buscador.jpg)
+
+Si no hay ninguna noticia que coincida se muestra un aviso.
+
+![Sin resultados](assets/capturas/sin-resultados.jpg)
+
+### 3. Calendario y API del tiempo
+
+La tabla muestra los próximos actos de la falla. Al lado está el widget del tiempo, que pide la previsión de 3 días en Alfafar a la API **Open-Meteo** con `fetch()` y `async/await`. Toda la petición está dentro de un `try...catch`:
+
+- Mientras responde se ve el mensaje **"Cargando el tiempo..."**.
+- Si la respuesta es correcta se pinta una tarjeta por día (icono, máxima/mínima y probabilidad de lluvia).
+- Si falla la conexión o el servidor responde con error se muestra un **aviso en rojo** y con el botón **Actualizar** se puede volver a intentar.
+
+![Calendario y tiempo](assets/capturas/tiempo-api.jpg)
+
+Estados del widget: cargando (izquierda) y error de conexión (derecha).
+
+![Estados de la API](assets/capturas/tiempo-estados.jpg)
+
+### 4. Historia
+
+Texto de la historia de la falla con el botón **Leer más / Leer menos**, que despliega o colapsa el resto del texto. Debajo hay una tabla con los últimos monumentos.
+
+![Historia con leer más](assets/capturas/historia-leer-mas.jpg)
+
+### 5. Modo oscuro y tamaño de letra
+
+- **☾ / ☀**: cambia entre modo claro y oscuro. Funciona sobrescribiendo las variables CSS de `:root` en `body.oscuro`, así toda la web cambia a la vez. La elección se guarda en `localStorage`.
+- **A− / A+**: reduce o aumenta el tamaño de letra de toda la web (del 87,5 % al 125 %). Como todo está en `rem`, la web entera se adapta. Al llegar al límite el botón se deshabilita.
+
+![Modo oscuro y letra grande](assets/capturas/modo-oscuro.jpg)
+
+### 6. Formularios y validación
+
+Los botones de acceso rápido (cena, lotería, cuotas) llevan al formulario con el **motivo ya seleccionado**. El formulario de contacto tiene etiquetas `label` asociadas con `for`/`id`, un menú desplegable `select` y validación nativa (`required`, `minlength`, `type="email"`, `pattern`). Con JavaScript se muestra el estado en tiempo real:
+
+- **Borde ámbar**: campo con el foco.
+- **Borde verde**: campo correcto.
+- **Borde rojo + mensaje**: campo con error.
+- El botón **Enviar** está deshabilitado hasta que todo el formulario es válido.
+
+![Validación del formulario](assets/capturas/formulario-validacion.jpg)
+
+Al enviar el formulario correctamente se muestra un mensaje de confirmación y se vacían los campos (no hay servidor, el envío se simula con JavaScript).
+
+![Formulario enviado](assets/capturas/formulario-enviado.jpg)
+
+### Feedback visual
+
+Todos los elementos interactivos tienen respuesta visual: los botones y las tarjetas se elevan con `:hover`, los enlaces cambian de color (`:link`, `:visited`, `:hover`, `:active`), las filas de las tablas se resaltan y todo tiene transiciones suaves. Los botones y enlaces miden como mínimo **48×48 px**.
 
 ---
 
 ## Tecnologías utilizadas
 
 - HTML5
-- CSS3 (variables, Flexbox y Grid)
-- JavaScript Vanilla
+- CSS3 (variables, Flexbox, Grid y media queries)
+- JavaScript Vanilla (DOM, eventos, fetch, async/await, localStorage)
+- API Open-Meteo
 - Git y GitHub
 - Vercel (despliegue)
 
