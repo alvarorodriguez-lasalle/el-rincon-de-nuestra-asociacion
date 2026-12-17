@@ -216,7 +216,7 @@ Todos los elementos interactivos tienen respuesta visual: los botones y las tarj
 
 ## Declaración Transparente de IA
 
-> Este apartado se completará al finalizar el proyecto.
+Para este proyecto he usado Claude (Anthropic) como asistente durante todo el desarrollo: me ha ayudado a estructurar la web y los bocetos, respecto al código me he apoyado en el para conseguir un código mas correcto y sin errores, aportando códigos míos y correcciones suyas, a conectar la API de Open-Meteo y a preparar el README y las capturas. Yo he definido la idea (el portal de mi falla), los contenidos y he revisado y probado cada parte. Me ha servido para entender cómo se organiza un proyecto web completo con Mobile-First, Grid/Flexbox, validación de formularios y fetch con async/await. Ademas tambien me ha ayudado aprender a usar GitHub de mejor forma.
 
 ---
 
